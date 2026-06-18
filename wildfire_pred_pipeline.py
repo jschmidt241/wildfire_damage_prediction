@@ -308,13 +308,13 @@ class ModelPipeline:
 def main(): 
     #TODO: move input setup into a config file in a future version to support processing multiple fires
     feature_builder = SpatialFeatureEngineer()
-    output_dir = '.\\pipeline_outputs\\'
+    output_dir = r'pipeline_outputs'
     model_pipeline = ModelPipeline(output_dir)
     
     # Reading in and cleaning data for Camp Fire
     print("\nReading input files")
     processed_gdfs = []
-    input_paths = ['./NO DAMAGE.shp','./PFIS_POSTFIRE_DINS.shp']
+    input_paths = [r'data\NO DAMAGE.shp',r'data\PFIS_POSTFIRE_DINS.shp']
     damage_arr = [False,True]
     for path, damaged in zip(input_paths, damage_arr):
         gdf = gpd.read_file(path)
@@ -322,7 +322,7 @@ def main():
         processed_gdfs.append(gdf)
     structure_gdf = gpd.GeoDataFrame(pd.concat(processed_gdfs, ignore_index=True), geometry='geometry')
 
-    boundary_gdf = gpd.read_file('./California Fire Perimeters (1950+).shp')
+    boundary_gdf = gpd.read_file(r'data\California Fire Perimeters (1950+).shp')
     
     print("\nConstruct spatial features")
     structure_gdf = feature_builder.get_point_dist_to_boundary(structure_gdf, boundary_gdf)
@@ -355,7 +355,7 @@ def main():
     structure_gdf = pd.concat([structure_gdf, structure_dummies], axis=1).drop(columns=['STRUCTURET','struct_type'])
 
     # sample burn probability raster
-    burn_prob = r'.\burnprobabilitycamp.tif'
+    burn_prob = r'data\burnprobabilitycamp.tif'
     structure_gdf = feature_builder.sample_raster_at_points(structure_gdf, burn_prob, 'annual_burn_prob')
 
     # TODO: fine-tune k values and radius values in future version
